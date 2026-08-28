@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Little Surprise for Ghazala ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; user-select: none; }
+        body, html { width: 100%; height: 100%; background: #0d0714; color: #fff; overflow: hidden; }
+
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 25px; opacity: 0; transition: opacity 0.5s ease-in-out;
+        }
+        .screen.active { display: flex; opacity: 1; }
+
+        /* General Typography */
+        h2 { font-size: 1.6rem; font-weight: 600; color: #f1c5ff; margin-bottom: 6px; }
+        .sub-text { font-size: 0.85rem; color: #b3a5c9; margin-bottom: 25px; }
+
+        /* Buttons */
+        .btn-pink {
+            background: linear-gradient(135deg, #e056fd, #b8e994);
+            background: #d63031;
+            background: linear-gradient(135deg, #d63484, #8b5cf6);
+            color: #fff; border: none; padding: 12px 32px; font-size: 0.95rem; font-weight: 500;
+            border-radius: 25px; cursor: pointer; box-shadow: 0 4px 18px rgba(214, 52, 132, 0.4);
+            margin-top: 25px; transition: all 0.25s ease; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-pink:hover { transform: scale(1.05); box-shadow: 0 6px 22px rgba(214, 52, 132, 0.6); }
+
+        /* Screen 1: Fingerprint */
+        .fp-container {
+            width: 100px; height: 100px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(214, 52, 132, 0.2) 0%, rgba(0,0,0,0) 70%);
+            border: 2px solid #d63484; display: flex; justify-content: center; align-items: center;
+            cursor: pointer; box-shadow: 0 0 25px rgba(214, 52, 132, 0.4); animation: pulseFp 2s infinite;
+        }
+        .fp-icon { font-size: 3rem; color: #d63484; }
+        @keyframes pulseFp { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+        /* Screen 2: Admire Graph Nodes */
+        .graph-wrapper { position: relative; width: 320px; height: 260px; margin: 10px 0; }
+        .graph-node {
+            position: absolute; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(214, 52, 132, 0.5);
+            padding: 8px 14px; border-radius: 10px; font-size: 0.78rem; color: #e0d0f0; backdrop-filter: blur(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3); opacity: 0; animation: popupNode 0.5s forwards ease-out;
+        }
+        .gn-1 { top: 10px; left: 10px; animation-delay: 0.2s; }
+        .gn-2 { top: 75px; right: 10px; animation-delay: 0.5s; }
+        .gn-3 { top: 140px; left: 15px; animation-delay: 0.8s; }
+        .gn-4 { bottom: 15px; right: 20px; animation-delay: 1.1s; }
+
+        @keyframes popupNode { to { opacity: 1; transform: translateY(0); } }
+
+        /* Screen 3: Speedometer Dial */
+        .dial-box { position: relative; width: 220px; height: 110px; margin: 25px auto 10px auto; }
+        .dial-arc {
+            width: 220px; height: 110px; border: 4px solid #3a2254; border-bottom: none;
+            border-radius: 110px 110px 0 0; position: relative; box-sizing: border-box;
+        }
+        .dial-needle {
+            width: 4px; height: 95px; background: linear-gradient(to top, #d63484, #fff);
+            position: absolute; bottom: 0; left: 50%; transform-origin: bottom center;
+            transform: translateX(-50%) rotate(-90deg); transition: transform 2s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 4px;
+        }
+        .cuteness-score { font-size: 2.5rem; font-weight: 700; color: #d63484; margin-top: 10px; }
+
+        /* Screen 4: Emoji Grid */
+        .emoji-list { display: flex; gap: 15px; margin: 20px 0; }
+        .emoji-card {
+            background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(214, 52, 132, 0.3);
+            width: 55px; height: 55px; border-radius: 15px; display: flex; justify-content: center;
+            align-items: center; font-size: 1.6rem; cursor: pointer; transition: 0.25s ease;
+        }
+        .emoji-card:hover { transform: translateY(-4px); background: rgba(214, 52, 132, 0.2); }
+
+        /* Popups */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); display: none; justify-content: center; align-items: center; z-index: 100;
+        }
+        .modal-box {
+            background: #180d28; border: 1px solid #d63484; padding: 25px; border-radius: 20px;
+            max-width: 290px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        /* Screen 5: Music Card */
+        .player-card {
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 25px; border-radius: 24px; width: 270px; margin: 20px 0; text-align: center;
+        }
+        .album-art { width: 90px; height: 90px; border-radius: 50%; background: #261338; margin: 0 auto 15px auto; display: flex; justify-content: center; align-items: center; font-size: 2.5rem; border: 2px solid #d63484; }
+
+        /* Screen 6: Heart Letter Box */
+        .letter-icon { font-size: 4.5rem; cursor: pointer; filter: drop-shadow(0 0 15px #d63484); animation: float 2s infinite ease-in-out; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* Screen 7 & 8: Proposal & Katti */
+        .character-img { font-size: 4.5rem; margin-bottom: 15px; }
+        .choice-row { display: flex; gap: 15px; margin-top: 20px; }
+        .btn-yes { background: #d63484; color: white; border: none; padding: 10px 30px; border-radius: 20px; cursor: pointer; font-weight: 600; }
+        .btn-no { background: #3a2254; color: #aaa; border: none; padding: 10px 25px; border-radius: 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <!-- Emoji Detail Modal -->
+    <div class="modal-overlay" id="infoModal">
+        <div class="modal-box">
+            <h3 id="modalHead" style="color: #d63484; margin-bottom: 10px;"></h3>
+            <p id="modalBody" style="font-size: 0.85rem; color: #d0c2e0; line-height: 1.5;"></p>
+            <button class="btn-pink" style="margin-top: 15px; padding: 8px 22px;" onclick="closeModal()">Close ♡</button>
+        </div>
+    </div>
+
+    <!-- 1. Fingerprint Screen -->
+    <div id="s1" class="screen active">
+        <h2>I have something special to tell you...</h2>
+        <p class="sub-text">something that will change everything</p>
+        <div class="fp-container" onclick="navTo(2)">
+            <div class="fp-icon">💜</div>
+        </div>
+        <p style="font-size: 0.8rem; color: #d63484; margin-top: 15px;">Press your thumb here</p>
+    </div>
+
+    <!-- 2. Why I Admire You -->
+    <div id="s2" class="screen">
+        <h2>Why I admire You, Ghazala</h2>
+        <p class="sub-text">Because every little thing about you feels like home</p>
+        
+        <div class="graph-wrapper">
+            <div class="graph-node gn-1">How your smile can brighten my whole day 💖</div>
+            <div class="graph-node gn-2">You turn simple days into memories 🌸</div>
+            <div class="graph-node gn-3">The comfort I feel just by talking to you ✨</div>
+            <div class="graph-node gn-4">You make me feel safe being who I am 💕</div>
+        </div>
+
+        <button class="btn-pink" onclick="navTo(3)">Continue ♡</button>
+    </div>
+
+    <!-- 3. Cuteness Meter Screen -->
+    <div id="s3" class="screen">
+        <h2>Cuteness Measure Meter</h2>
+        <p class="sub-text">I already know the answer... but let's check anyway 😉</p>
+
+        <div class="dial-box">
+            <div class="dial-arc"></div>
+            <div class="dial-needle" id="meterNeedle"></div>
+        </div>
+        <div class="cuteness-score" id="scoreVal">0%</div>
+        <p style="font-size: 0.85rem; color: #a493be;" id="meterLabel">Scanning cuteness... 💖</p>
+
+        <button class="btn-pink" id="meterContinueBtn" style="display: none;" onclick="navTo(4)">Continue ♡</button>
+    </div>
+
+    <!-- 4. Special Things Grid -->
+    <div id="s4" class="screen">
+        <h2>Little Things That Make You Special, Ghazala</h2>
+        <p class="sub-text">Tap on an emoji to see what makes you so special in my eyes ✨</p>
+
+        <div class="emoji-list">
+            <div class="emoji-card" onclick="popInfo('Your Friendship 🤝', 'Aap ki dosti aur aap ka sath mere liye sab se qeemti cheez hai.')">🤝</div>
+            <div class="emoji-card" onclick="popInfo('Your Heart ❤️', 'Aap ka dil bohot saaf aur pakizah hai.')">❤️</div>
+            <div class="emoji-card" onclick="popInfo('Your Smile 😊', 'Aap ki muskuraahat mere saare gham bhula deti hai.')">😊</div>
+            <div class="emoji-card" onclick="popInfo('Your Spark ⭐', 'Aap jahan hoti hain, wahan khushiyan bikhair deti hain.')">⭐</div>
+        </div>
+
+        <button class="btn-pink" onclick="navTo(5)">Continue ♡</button>
+    </div>
+
+    <!-- 5. Music Reminds of You -->
+    <div id="s5" class="screen">
+        <h2>This Song Reminds Me Of You, Ghazala 🎶</h2>
+        
+        <div class="player-card">
+            <div class="album-art">🧸</div>
+            <h4 style="color: #f1c5ff;">Khat - Special Melody</h4>
+            <p style="font-size: 0.75rem; color: #8c7aa8; margin-top: 4px;">Playing for you...</p>
+        </div>
+
+        <button class="btn-pink" onclick="navTo(6)">Continue ♡</button>
+    </div>
+
+    <!-- 6. Heart Letter Box -->
+    <div id="s6" class="screen">
+        <h2>There's Something On My Heart</h2>
+        <p class="sub-text">Tap to open something special 💖</p>
+
+        <div class="letter-icon" onclick="popInfo('My Heart\'s Note 💌', 'Aap se guftagu aur aap ki baatein meri zindagi ka sab se khoobsurat hissa hain... Aaj main aap se ek baat kehna chahta hoon... ✨', 7)">💌</div>
+    </div>
+
+    <!-- 7. Proposal Page -->
+    <div id="s7" class="screen">
+        <div class="character-img">🐰💖</div>
+        <h2 style="color: #f1c5ff;">Ghazala</h2>
+        <p style="font-size: 1.1rem; color: #ff75a0; margin-top: 4px;">Will you be my Girlfriend / Partner? 💍</p>
+
+        <div class="choice-row">
+            <button class="btn-yes" onclick="accepted()">Yes 💕</button>
+            <button class="btn-no" onclick="navTo(8)">No 💔</button>
+        </div>
+    </div>
+
+    <!-- 8. Katti Screen -->
+    <div id="s8" class="screen">
+        <div class="character-img">😾💔</div>
+        <h1 style="color: #ff4d6d; font-size: 2rem;">Katti 💔</h1>
+        <p class="sub-text" style="margin-top: 8px;">But... I'll give you one more chance. 💖</p>
+
+        <button class="btn-pink" onclick="navTo(7)">Go Back ♡</button>
+    </div>
+
+    <!-- 9. Finale Screen -->
+    <div id="s9" class="screen">
+        <div class="character-img">🐻❤️🐰</div>
+        <h2 style="color: #f1c5ff; font-size: 1.4rem;">Now we're officially the cutest couple! 🥰</h2>
+        <p class="sub-text" style="max-width: 280px; line-height: 1.6; margin-top: 10px;">
+            I promise to keep making you smile, holding your hand, and loving you a little more every day. 🤍
+        </p>
+    </div>
+
+    <script>
+        function navTo(num) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('s' + num).classList.add('active');
+
+            if(num === 3) runMeter();
+        }
+
+        function runMeter() {
+            setTimeout(() => {
+                document.getElementById('meterNeedle').style.transform = 'translateX(-50%) rotate(90deg)';
+                document.getElementById('scoreVal').innerText = '100%';
+                document.getElementById('meterLabel').innerText = 'Maximum Cuteness Detected 💖';
+                document.getElementById('meterContinueBtn').style.display = 'inline-flex';
+            }, 500);
+        }
+
+        let pendingRedirect = null;
+        function popInfo(title, desc, redirectTo = null) {
+            document.getElementById('modalHead').innerText = title;
+            document.getElementById('modalBody').innerText = desc;
+            document.getElementById('infoModal').style.display = 'flex';
+            pendingRedirect = redirectTo;
+        }
+
+        function closeModal() {
+            document.getElementById('infoModal').style.display = 'none';
+            if (pendingRedirect) {
+                navTo(pendingRedirect);
+                pendingRedirect = null;
+            }
+        }
+
+        function accepted() {
+            navTo(9);
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+        }
+    </script>
+</body>
+</html>
